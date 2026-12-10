@@ -11,7 +11,7 @@
 @media(max-width:560px){.shell{display:block;padding:0}.left{display:none}.main{border:0}.top{height:60px;padding:0 17px}.content{padding:15px 13px 88px}.composer{padding:13px}.post{padding:14px;border-radius:18px}.mobilebar{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#090909ee;backdrop-filter:blur(15px);border-top:1px solid #282828;z-index:10}.mobilebar button{background:transparent;border:0;color:#ddd;font-size:21px;padding:7px 13px;border-radius:99px}.mobilebar button.active{background:#222;color:white}.auth{padding:22px}.auth h1{font-size:38px}}
 </style></head>
 <body>
-<div id="authscreen" class="authwrap"><div class="auth"><div class="authlogo"><div class="mark">U×</div><div><h1>UNIXX</h1><div class="tiny">MADE BY UNIVOX</div></div></div><p id="authsubtitle">A place for your people, ideas and moments.</p><div id="signupfields" class="hide"><div class="field"><label>DISPLAY NAME</label><input id="name" maxlength="50" placeholder="Your name"></div><div class="field"><label>NICKNAME (OPTIONAL)</label><input id="nickname" maxlength="40" placeholder="What people call you"></div><div class="field"><label>USERNAME</label><input id="handle" maxlength="20" placeholder="your_handle"></div><div class="field"><label>DATE OF BIRTH</label><input id="dob" type="date"></div></div><div class="field"><label>EMAIL</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters"></div><button class="btn" id="authbtn">Log in</button><div class="status" id="authstatus"></div><button class="switch" id="switchauth">Create an account</button><div class="notice">Use a real birth date. This test build requires users to be at least 13. Never share your password.</div></div></div>
+<div id="authscreen" class="authwrap"><div class="auth"><div class="authlogo"><div class="mark">U×</div><div><h1>UNIXX</h1><div class="tiny">MADE BY UNIVOX</div></div></div><p id="authsubtitle">A place for your people, ideas and moments.</p><div id="signupfields" class="hide"><div class="field"><label>DISPLAY NAME</label><input id="name" maxlength="50" placeholder="Your name"></div><div class="field"><label>NICKNAME (OPTIONAL)</label><input id="nickname" maxlength="40" placeholder="What people call you"></div><div class="field"><label>DATE OF BIRTH</label><input id="dob" type="date"></div></div><div class="field"><label>USERNAME</label><input id="handle" maxlength="20" autocomplete="username" placeholder="your_handle"></div><div class="field"><label>PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters"></div><button class="btn" id="authbtn">Log in</button><div class="status" id="authstatus"></div><button class="switch" id="switchauth">Create an account</button><div class="notice">Use a real birth date. This test build requires users to be at least 13. Never share your password.</div></div></div>
 <div id="app" class="shell hide">
 <aside class="left"><div class="brand"><div class="mark">U×</div><b>UNIXX</b></div><nav class="nav" id="sidenav"><button class="active" data-page="home"><span class="sym">⌂</span><span class="label">Home</span></button><button data-page="explore"><span class="sym">⌕</span><span class="label">Explore</span></button><button data-page="messages"><span class="sym">◌</span><span class="label">Messages</span></button><button data-page="profile"><span class="sym">◉</span><span class="label">Profile</span></button><button data-page="lasouve"><span class="sym">✳</span><span class="label">LASOUVE AI</span></button><button id="logout"><span class="sym">↗</span><span class="label">Log out</span></button></nav><button class="btn compose" id="jumpcompose">Post</button><div class="leftfoot">Made by Univox · UNIXX beta</div></aside>
 <main class="main"><header class="top"><h1 id="pagetitle">Home</h1><small id="currenthandle"></small></header><section class="content">
@@ -39,19 +39,20 @@ function setPage(page){["home","explore","profile","messages","lasouve"].forEach
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
 $("switchauth").onclick=()=>{signup=!signup;$("signupfields").classList.toggle("hide",!signup);$("authbtn").textContent=signup?"Create account":"Log in";$("switchauth").textContent=signup?"I already have an account":"Create an account";$("authsubtitle").textContent=signup?"Create your UNIXX identity.":"A place for your people, ideas and moments.";status("authstatus","")};
 $("authbtn").onclick=async()=>{
-const email=$("email").value.trim(),password=$("password").value;
+const handle=$("handle").value.trim().toLowerCase(),password=$("password").value;
 status("authstatus","Working…");
-if(!email||password.length<8){status("authstatus","Enter your email and a password of at least 8 characters.");return}
+if(!/^[a-z0-9_]{3,20}$/.test(handle)||password.length<8){status("authstatus","Enter a valid username (3–20 letters, numbers or underscores) and a password of at least 8 characters.");return}
+const authEmail="u_"+handle+"@accounts.unixx.invalid";
 if(signup){
- const name=$("name").value.trim(),handle=$("handle").value.trim().toLowerCase(),dob=$("dob").value;
- if(!name||!/^[a-z0-9_]{3,20}$/.test(handle)||!dob){status("authstatus","Complete your name, username (3–20 letters/numbers/underscores), and birth date.");return}
+ const name=$("name").value.trim(),dob=$("dob").value;
+ if(!name||!dob){status("authstatus","Complete your name and birth date.");return}
  const age=(Date.now()-new Date(dob+"T00:00:00").getTime())/31557600000;
  if(!Number.isFinite(age)||age<13){status("authstatus","This beta is for users aged 13 or older.");return}
- const {data,error}=await sb.auth.signUp({email,password,options:{data:{name,handle,nickname:$("nickname").value.trim()}}});
+ const {data,error}=await sb.auth.signUp({email:authEmail,password,options:{data:{name,handle,nickname:$("nickname").value.trim()}}});
  if(error){status("authstatus",error.message);return}
- if(data.session){user=data.user;await enterApp()}else status("authstatus","Account created. Check your email to confirm, then log in.");
+ if(data.session){user=data.user;await enterApp()}else status("authstatus","Account created, but email confirmation is still enabled in Supabase. It must be disabled for username-only accounts.");
 }else{
- const {data,error}=await sb.auth.signInWithPassword({email,password});
+ const {data,error}=await sb.auth.signInWithPassword({email:authEmail,password});
  if(error){status("authstatus",error.message);return}user=data.user;await enterApp();
 }
 };
