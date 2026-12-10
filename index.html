@@ -48,7 +48,7 @@ if(signup){
  if(!name||!dob){status("authstatus","Complete your name and birth date.");return}
  const age=(Date.now()-new Date(dob+"T00:00:00").getTime())/31557600000;
  if(!Number.isFinite(age)||age<13){status("authstatus","This beta is for users aged 13 or older.");return}
- const {data,error}=await sb.auth.signUp({email:loginId,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{name,handle,nickname:$("nickname").value.trim()}}});
+ const {data,error}=await sb.auth.signUp({email:loginId,password,options:{emailRedirectTo:"https://premoji67-ctrl.github.io/Unixx/",data:{name,handle,nickname:$("nickname").value.trim()}}});
  if(error){status("authstatus",error.message);return}
  if(data.session){user=data.user;await enterApp()}else status("authstatus","Account created, but instant sign-in is not enabled yet. Please contact the site administrator.");
 }else{
