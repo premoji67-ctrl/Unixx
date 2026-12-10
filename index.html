@@ -83,7 +83,7 @@ $("authbtn").onclick=async()=>{
    if(!Number.isFinite(age)||age<0)throw new Error("Enter a valid birth date.");
    const years=age/31557600000;
    if(years<13)throw new Error("This beta is for users aged 13 or older.");
-   const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:SITE_URL,data:{name,handle,nickname:$("nickname").value.trim()}}});
+   const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:SITE_URL,data:{name,handle,nickname:$("nickname").value.trim(),dob}}});
    if(error)throw error;
    if(data.session){user=data.user;await enterApp();}
    else status("authstatus","Account created. Check your email (including spam) and confirm your address, then return here to log in.");
