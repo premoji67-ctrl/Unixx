@@ -42,17 +42,17 @@ $("authbtn").onclick=async()=>{
 const handle=$("handle").value.trim().toLowerCase(),password=$("password").value;
 status("authstatus","Working…");
 if(!/^[a-z0-9_]{3,20}$/.test(handle)||password.length<8){status("authstatus","Enter a valid username (3–20 letters, numbers or underscores) and a password of at least 8 characters.");return}
-const authEmail="u_"+handle+"@accounts.unixx.invalid";
+const loginId=handle+"@example.com";
 if(signup){
  const name=$("name").value.trim(),dob=$("dob").value;
  if(!name||!dob){status("authstatus","Complete your name and birth date.");return}
  const age=(Date.now()-new Date(dob+"T00:00:00").getTime())/31557600000;
  if(!Number.isFinite(age)||age<13){status("authstatus","This beta is for users aged 13 or older.");return}
- const {data,error}=await sb.auth.signUp({email:authEmail,password,options:{data:{name,handle,nickname:$("nickname").value.trim()}}});
+ const {data,error}=await sb.auth.signUp({email:loginId,password,options:{data:{name,handle,nickname:$("nickname").value.trim()}}});
  if(error){status("authstatus",error.message);return}
- if(data.session){user=data.user;await enterApp()}else status("authstatus","Account created, but email confirmation is still enabled in Supabase. It must be disabled for username-only accounts.");
+ if(data.session){user=data.user;await enterApp()}else status("authstatus","Account created, but instant sign-in is not enabled yet. Please contact the site administrator.");
 }else{
- const {data,error}=await sb.auth.signInWithPassword({email:authEmail,password});
+ const {data,error}=await sb.auth.signInWithPassword({email:loginId,password});
  if(error){status("authstatus",error.message);return}user=data.user;await enterApp();
 }
 };
